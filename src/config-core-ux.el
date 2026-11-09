@@ -227,6 +227,13 @@
     ;; Make horizontal movement cross lines
     (setq-default evil-cross-lines t)))
 
+;; TODO RIGHT HERE
+;; (use-package adaptive-wrap
+;;   :ensure t
+;;   :hook (visual-line-mode . adaptive-wrap-prefix-mode)
+;;   :config
+;;   (setq adaptive-wrap-extra-indent 0))
+
 ;; Displaying eval result in an overlay after eval'ing
 ;; Ref: http://endlessparentheses.com/eval-result-overlays-in-emacs-lisp.html
 ;; TODO - URGENT Clean up the following code
@@ -240,8 +247,8 @@
     "Displays a value in an overlay at a point."
     (let ((comment-start (if (null comment-start) ";" comment-start)))
       (cider--make-result-overlay (format "%S" value)
-                                  :where point
-                                  :duration 'command))
+        :where point
+        :duration 'command))
     value)
 
   (defun blink:display-value-at-point (value)

@@ -608,12 +608,12 @@ Source: http://stackoverflow.com/a/4717026/219881"
   (cl-defun ~isearch-from-selection-action ()
     "isearch but from selection."
     (when mark-active
-    (let ((region (funcall region-extract-function nil)))
-      (goto-char (region-beginning))
-      (deactivate-mark)
-      ;; (isearch-push-state)
-      (isearch-update)
-      (isearch-yank-string region))))
+      (let ((region (funcall region-extract-function nil)))
+        (goto-char (region-beginning))
+        (deactivate-mark)
+        ;; (isearch-push-state)
+        (isearch-update)
+        (isearch-yank-string region))))
   (add-hook 'isearch-mode-hook #'~isearch-from-selection-action)
 
   (defun ~format-json ()

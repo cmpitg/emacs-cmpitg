@@ -892,7 +892,8 @@ sequence, and its index within the sequence."
    ("\\.as[cp]x\\'" . web-mode)
    ("\\.erb\\'" . web-mode)
    ("\\.mustache\\'" . web-mode)
-   ("\\.djhtml\\'" . web-mode))
+   ("\\.djhtml\\'" . web-mode)
+   ("\\.html\\'" . web-mode))
   :config
   ;; Indent contents of {% if %}, {% for %}, {% block %}... like HTML children
   (setq web-mode-enable-control-block-indentation t)
