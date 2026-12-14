@@ -1529,6 +1529,23 @@ which is loaded lazily get loaded."
     (find-file (completing-read "File: " *recently-closed-file-list*)))
 
   ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+  ;; Batch/script mode utils
+  ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+  (defun ~read-stdin ()
+    "Reads from stdin as string.  Only works with system that supports /dev/stdin."
+    (with-temp-buffer
+      (insert-file-literally "/dev/stdin")
+      (buffer-substring-no-properties (point-min) (point-max))))
+
+  (defun ~read-stdin-raw ()
+    "Reads from stdin as raw bytes.  Only works with system that supports /dev/stdin."
+    (with-temp-buffer
+      (insert-file-literally "/dev/stdin")
+      (encode-coding-string (buffer-substring-no-properties (point-min) (point-max))
+                            'no-conversion)))
+
+  ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
   ;; History management
   ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
@@ -1574,7 +1591,7 @@ trimmed after reading."
   ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
   (defun ~get-process-output (process)
-    "Gets the output for a managed process."
+    "Gets the output for a managed process as string."
     (with-current-buffer (process-buffer process)
       (buffer-string)))
 
@@ -1599,8 +1616,7 @@ quoted with `shell-quote-argument'."
                                  "-c"
                                  ;; Make sure the command doesn't fail, otherwise
                                  ;; the finish function never gets called
-                                 (s-concat command "; true"))
-            )
+                                 (s-concat command "; true")))
         (call-process current-shell
 
                       ;; Taking no input
