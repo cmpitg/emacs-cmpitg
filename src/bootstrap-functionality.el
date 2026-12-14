@@ -1963,19 +1963,19 @@ E.g.
                                            (t
                                             command)))))
 
-  (defun ~dispatch-action (&rest args)
-    "Dispatches action based on args.  Ignore output."
-    (interactive)
-    (message "Dispatching action: %s; Workdir: %s" args (pwd))
-    (eval `(~exec-|-async ("setsid" "--fork" "dispatch-action" ,@args))))
+  ;; (defun ~dispatch-action (&rest args)
+  ;;   "Dispatches action based on args.  Ignore output."
+  ;;   (interactive)
+  ;;   (message "Dispatching action: %s; Workdir: %s" args (pwd))
+  ;;   (eval `(~exec-|-async ("setsid" "--fork" "dispatch-action" ,@args))))
 
-  (defun ~run-current-file-in-tmux-then-pause ()
-    "Runs current file in a terminal emulator, pauses after finished."
-    (interactive)
-    (let ((path (buffer-file-name)))
-      (when (or (null path) (string-empty-p path))
-        (error "Current buffer must be a file"))
-      (~dispatch-action "!! " path)))
+  ;; (defun ~run-current-file-in-tmux-then-pause ()
+  ;;   "Runs current file in a terminal emulator, pauses after finished."
+  ;;   (interactive)
+  ;;   (let ((path (buffer-file-name)))
+  ;;     (when (or (null path) (string-empty-p path))
+  ;;       (error "Current buffer must be a file"))
+  ;;     (~dispatch-action "!! " path)))
 
   ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
   ;; Context-menu execution
@@ -2002,6 +2002,7 @@ rules are as follows:
         (and (region-active-p) (~get-selection))
         (~try-getting-current-thing)))
 
+  ;; TODO: Use an external program for this
   (cl-defun ~execute (&optional thing
                                 &key
                                 (exec-fn #'wand:execute)
@@ -2086,6 +2087,7 @@ the cursor is moved to after the output is printed."
                                      (goto-char destination)))))
                         (:fn callback))))
 
+  ;; TODO
   (cl-defun ~prepare-for-output-block (&optional (replace-output? t))
     "TODO"
     (interactive)
@@ -2111,6 +2113,7 @@ the cursor is moved to after the output is printed."
     (when (and replace-output? (~is-next-line-output-block?))
       (call-interactively #'~delete-output-block)))
 
+  ;; TODO Review
   (cl-defun ~exec-sh<-next-line-separate (command &key (replace-output? t)
                                                   (original-point (point))
                                                   (move-cursor? t)
@@ -2135,9 +2138,8 @@ change."
   (require 'widget)
 
   (cl-defun ui:render-widgets (&key buffer func (keep-local-vars? nil))
-    "Does book-keeping and handles the render of widgets in a
-buffer.  All the processing and insertions of widgets should be
-in `func'."
+    "Does book-keeping and handles the render of widgets in a buffer.  All
+the processing and insertions of widgets should be in `func'."
     (interactive)
     (let ((buffer (get-buffer-create buffer)))
       (with-current-buffer buffer
@@ -2149,10 +2151,9 @@ in `func'."
         (switch-to-buffer buffer))))
 
   (cl-defun ui:render-buffer (&key buffer func (keep-local-vars? nil))
-    "Does book-keeping and handles the render of text in a buffer.
-All the processing and insertions of text should be in `func'.
-This function is useful when building text-based interactive
-application."
+    "Does book-keeping and handles the render of text in a buffer.  All the
+processing and insertions of text should be in `func'.  This function is
+useful when building text-based interactive application."
     (interactive)
     (let ((buffer (get-buffer-create buffer)))
       (with-current-buffer buffer
@@ -2223,7 +2224,6 @@ application."
     "Inserts a text section with a title."
     `(progn (ui:text/insert-title ,title 'info-title-4)
             ,@body))
-
 
   ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
   ;; Simple single-buffer directory browser
