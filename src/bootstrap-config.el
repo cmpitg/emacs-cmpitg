@@ -85,12 +85,13 @@ a new window or a new frame.  Possible values: `:window',
   (if window-system
       (progn
         (let ((fonts (cl-loop for f in (list "IosevkaTerm NFM-12"
-                                          "IosevkaTerm NFM Medium-12"
-                                          "JetBrains Mono-12"
-                                          ;; "Cascadia Mono-11"
-                                          "JuliaMono-11")
-                           when (x-list-fonts f)
-                           collect f)))
+                                             "IosevkaTerm NFM Medium-12"
+                                             "JetBrains Mono-12"
+                                             ;; "Cascadia Mono-11"
+                                             ;; "JuliaMono-11"
+                                             )
+                              when (x-list-fonts f)
+                              collect f)))
           (if (seq-empty-p fonts)
               "Noto Sans Mono-11"
             (seq-random-elt fonts))))
