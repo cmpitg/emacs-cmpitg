@@ -2355,6 +2355,13 @@ useful when building text-based interactive application."
       (call-interactively #'~switch-buffer))))
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; Parens management
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+(electric-pair-mode 1)
+;; (add-hook 'prog-mode-hook #'electric-pair-local-mode)
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; Org mode
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
@@ -2392,6 +2399,19 @@ useful when building text-based interactive application."
 
   (defalias '~org-to-next-entry #'outline-next-heading)
   (defalias '~org-to-prev-entry #'outline-previous-heading)
+
+  (defun ~org-get-src-by-name (name)
+    "Returns an alist of the named Org src block `NAME'."
+    (save-excursion
+      (when-let* ((pos (org-babel-find-named-block name)))
+        (goto-char pos)
+        (pcase-let ((`(,language ,body ,arguments ,switches ,name . ,_)
+                     (org-babel-get-src-block-info 'no-eval)))
+          `((name . ,name)
+            (language . ,language)
+            (arguments . ,arguments)
+            (body . ,body)
+            (switches . ,switches))))))
 
   (defun ~my/org-mode-setup ()
     ;; Don't open link with <mouse-1>
