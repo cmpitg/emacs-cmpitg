@@ -1,4 +1,4 @@
-;; -*- no-byte-compile: t -*-
+;; -*- no-byte-compile: t; lexical-binding: t; -*-
 
 ;;
 ;; Copyright (C) 2014-2026 Ha-Duong Nguyen (@cmpitg)

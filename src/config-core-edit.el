@@ -813,7 +813,9 @@ recursively."
             cmd (buffer-name) server-name))
 
   (setq wand:*rules*
-        (list (wand:create-rule :match (rx bol (0+ " ") "<")
+        (list (wand:create-rule :match "Edit, then exit with ‘M-x org-edit-src-exit’ or abort with ‘M-x org-edit-src-abort"
+                                :action #'(lambda (_) (call-interactively 'org-edit-src-exit)))
+              (wand:create-rule :match (rx bol (0+ " ") "<")
                                 :capture :after
                                 :skip-comment nil
                                 :action #'~exec-sh<)

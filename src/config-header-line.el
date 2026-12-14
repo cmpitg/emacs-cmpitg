@@ -1,7 +1,7 @@
 ;; -*- lexical-binding: t -*-
 
 ;;
-;; Copyright (C) 2018-2021 Ha-Duong Nguyen (@cmpitg)
+;; Copyright (C) 2018-2026 Ha-Duong Nguyen (@cmpitg)
 ;;
 ;; This project is free software: you can redistribute it and/or modify it
 ;; under the terms of the GNU General Public License as published by the Free
@@ -62,12 +62,18 @@
                 ,*header-line-separator*
                 "msgs"
                 ,*header-line-separator*
-                "┣"
+                ;; "┣"
+                ;; ,*header-line-separator*
+                "✨"
                 ,*header-line-separator*
-                "✓"
+                "✏"
                 ,*header-line-separator*
-                "✗"
+                "✌"
                 ,*header-line-separator*
+                ;; "✓"
+                ;; ,*header-line-separator*
+                ;; "✗"
+                ;; ,*header-line-separator*
                 "⇌"
                 ,*header-line-separator*
                 (:eval (if (buffer-file-name)
@@ -120,6 +126,12 @@
            (switch-to-buffer "*Messages*"))
           ((string= "┣" str)
            (dir-browser:render-dir-buffer default-directory))
+          ((string= "✌" str)
+           (call-interactively 'org-edit-src-exit))
+          ((string= "✏" str)
+           (call-interactively 'org-edit-src-code))
+          ((string= "✨" str)
+           (call-interactively 'org-babel-tangle))
           ((string= "✓" str)
            (call-interactively (key-binding (kbd "C-c C-c"))))
           ((string= "✗" str)
@@ -140,6 +152,9 @@
            (call-interactively #'magit-status))
           ((string= "+" str)
            (call-interactively #'~header-line-add))
+          ((string= "exit" str)
+           (cond ((org-src-mode) (call-interactively 'org-edit-src-exit))
+                 (t (call-interactively (key-binding (kbd "C-c C-q"))))))
           ((string= *header-line-separator* str)
            nil)
           (t
@@ -155,7 +170,7 @@ deletes the current `text'."
   (interactive "MText: ")
   (unless (string-empty-p text)
     (let ((new-header (thread-first (butlast header-line-format)
-                        (append (list text *header-line-separator* "+")))))
+                                    (append (list text *header-line-separator* "+")))))
       (setq header-line-format new-header))))
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
