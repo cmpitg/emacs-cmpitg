@@ -83,13 +83,18 @@ a new window or a new frame.  Possible values: `:window',
 (defun ~get-default-monospace-font ()
   "Gets the default monospace font."
   (if window-system
-      (cond
-       ((x-list-fonts "Cascadia Mono") "Cascadia Mono")
-       ((x-list-fonts "Fira Code") "Fira Code")
-       ((x-list-fonts "Noto Sans Mono") "Noto Sans Mono")
-       ((x-list-fonts "Open Sans Mono") "Open Sans Mono")
-       (t "Monospace"))
-    "Cascadia Mono"))
+      (progn
+        (let ((fonts (cl-loop for f in (list "IosevkaTerm NFM-12"
+                                          "IosevkaTerm NFM Medium-12"
+                                          "JetBrains Mono-12"
+                                          ;; "Cascadia Mono-11"
+                                          "JuliaMono-11")
+                           when (x-list-fonts f)
+                           collect f)))
+          (if (seq-empty-p fonts)
+              "Noto Sans Mono-11"
+            (seq-random-elt fonts))))
+    "Noto Sans Mono-11"))
 
 (defun ~get-default-font ()
   "Gets the default font."
