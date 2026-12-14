@@ -629,19 +629,30 @@ Source: http://stackoverflow.com/a/4717026/219881"
     "The identity function."
     x)
 
-  (defmacro ~comment (&rest body)
+  (defmacro ~comment (&rest _body)
     "Ignores the body."
     nil)
+
+  (defun ~not-implemented (&rest _body)
+    "Throw a not-implemented error."
+    (interactive)
+    (message "NOT IMPLEMENTED!  Provided by %s" package-name))
 
   (defun ~defalias-when-load (package-name symbol actual-symbol)
     "Returns a not-implemented function before a package is loaded.  When
   that package is loaded, `defalias' it with the actual symbol."
-    (fset symbol
-          #'(lambda ()
-              (interactive)
-              (message "NOT IMPLEMENTED!  Provided by %s" package-name)))
+    (fset symbol #'~not-implemented)
     (with-eval-after-load package-name
       (defalias symbol actual-symbol)))
+
+  (cl-defun ~defalias-propagate (symbol &rest actual-symbol-list)
+    "`defalias' the `symbol' based on the list of `(package . symbol)'."
+    (cl-loop for (p . s) in actual-symbol-list
+             do (with-eval-after-load p
+                  (defalias symbol s))))
+
+  ;; TODO RIGHT HERE USE THIS
+  ;; (~defalias-propagate 'foobar '("cl" . message-box) '("org" . message))
 
   (defun ~current-dir ()
     "Current directory."
