@@ -1012,16 +1012,18 @@ To remove this constraint, pass in `:must-exists nil'.  E.g.
         (call-interactively #'~eval-region)
       (call-interactively #'eval-last-sexp)))
 
-  (cl-defun ~gen-filename (&key (separator "-")
-                                (word-counter 4))
-    "Generates a random file name."
-    (string-trim (~exec-sh (list "gen-filename"
-                                 (number-to-string word-counter)
-                                 separator))))
+  ;; (cl-defun ~gen-filename (&key (separator "-")
+  ;;                               (word-counter 4))
+  ;;   "Generates a random file name."
+  ;;   (string-trim (~exec-sh (list "gen-filename"
+  ;;                                (number-to-string word-counter)
+  ;;                                separator))))
 
   (defun ~gen-uuid ()
     "Generates a UUID."
     (string-trim (~exec-sh (list "uuidgen" "-r"))))
+
+  (defalias '~gen-filename '~gen-uuid "Generates a random file name.")
 
   (defun ~split-string (regexp s &optional omit-nulls)
     "Split S into substrings bounded by matches for regexp REGEXP.
