@@ -353,7 +353,7 @@ might need manual refreshing."
 ;;
 
 (use-package smart-tabs-mode
-  :ensure t
+  :disabled t
   :init (progn
           ;; (smart-tabs-insinuate 'c 'javascript 'python)
           (setq-default tab-width 4)))
@@ -573,35 +573,36 @@ might need manual refreshing."
   :disabled t
   :after (js2-mode)
   :config
-  (progn
-    (add-hook 'js2-mode-hook #'add-node-modules-path)
-    (add-hook 'js2-jsx-mode-hook #'add-node-modules-path)))
+  (add-hook 'js2-mode-hook #'add-node-modules-path)
+  (add-hook 'js2-jsx-mode-hook #'add-node-modules-path))
 
 (use-package tide
   :ensure t
-  :after (flycheck company)
+  :after (flycheck company typescript-mode)
   :mode (("\\.tsx\\'" . typescript-mode))
   :config
-  (progn
-    (with-eval-after-load "dtrt-indent"
-      (add-to-list 'dtrt-indent-hook-mapping-list
-                   '(typescript-mode javascript typescript-indent-level)))
+  (setq js-indent-level 2)
+  (setq typescript-indent-level 2)
 
-    (defun my/setup-javascript-dev ()
-      (interactive)
-      (tide-setup)
-      (eldoc-mode 1)
-      (dtrt-indent-mode 1)
-      (flycheck-mode 1)
-      (setq flycheck-check-syntax-automatically '(save mode-enabled))
-      (tide-hl-identifier-mode 1))
+  (with-eval-after-load "dtrt-indent"
+    (add-to-list 'dtrt-indent-hook-mapping-list
+                 '(typescript-mode javascript typescript-indent-level)))
 
-    (flycheck-add-next-checker 'javascript-eslint 'javascript-tide 'append)
-    (flycheck-add-mode 'javascript-eslint 'typescript-mode)
+  (defun my/setup-javascript-dev ()
+    (interactive)
+    (tide-setup)
+    (eldoc-mode 1)
+    (dtrt-indent-mode 1)
+    (flycheck-mode 1)
+    (setq flycheck-check-syntax-automatically '(save mode-enabled))
+    (tide-hl-identifier-mode 1))
 
-    (add-hook 'js2-mode-hook #'my/setup-javascript-dev)
-    (add-hook 'js2-jsx-mode-hook #'my/setup-javascript-dev)
-    (add-hook 'typescript-mode-hook #'my/setup-javascript-dev)))
+  (flycheck-add-next-checker 'javascript-eslint 'javascript-tide 'append)
+  (flycheck-add-mode 'javascript-eslint 'typescript-mode)
+
+  (add-hook 'js2-mode-hook #'my/setup-javascript-dev)
+  (add-hook 'js2-jsx-mode-hook #'my/setup-javascript-dev)
+  (add-hook 'typescript-mode-hook #'my/setup-javascript-dev))
 
 ;;
 ;; Python development
