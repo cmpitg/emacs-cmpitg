@@ -263,16 +263,19 @@
       ("q"        "Quit menu" transient-quit-all)
       ("<escape>" "Back"      transient-quit-one)]])
 
+  ;; TODO: Migrate this to us ~defalias-propagate
   (transient-define-prefix ~menu/structural-edit ()
     "Structural editing ops"
     [["Parens and tags"
-      ("S"       "Split"            puni-split                  :transient t)
-      ("s"       "Splice"           puni-splice                 :transient t)
-      (">"       "Slurp forward"    puni-slurp-forward          :transient t)
-      ("<"       "Slurp backward"   puni-slurp-backward         :transient t)
-      ("SPC SPC" "Mark at"          puni-mark-sexp-at-point     :transient t)
-      ("SPC a"   "Mark sexp around" puni-mark-sexp-around-point :transient t)
-      ("SPC l"   "Mark list around" puni-mark-list-around-point :transient t)]
+      (">"       "Slurp forward"    puni-slurp-forward            :transient t)
+      ("<"       "Slurp backward"   puni-slurp-backward           :transient t)
+      ("l"       "Move forward"     puni-forward-sexp-or-up-list  :transient t)
+      ("h"       "Move backward"    puni-backward-sexp-or-up-list :transient t)
+      ("S"       "Split"            puni-split                    :transient t)
+      ("s"       "Splice"           puni-splice                   :transient t)
+      ("SPC SPC" "Mark at"          puni-mark-sexp-at-point       :transient t)
+      ("SPC a"   "Mark sexp around" puni-mark-sexp-around-point   :transient t)
+      ("SPC l"   "Mark list around" puni-mark-list-around-point   :transient t)]
      ["Submenus"
       ("p" "Smartparens" ~menu/smartparens)]
      ["Meta"
@@ -302,8 +305,7 @@
         ("q"   "Quit menu" transient-quit-all)
         ("`"   "Back"      transient-quit-one)]]))
 
-
-  ;; TODO RIGHT HERE
+  ;; TODO Refactor so that the transient menu doesn't need with-eval-after-load
   (~defalias-when-load "expand-region" '~expand-region 'er/expand-region)
   (~defalias-when-load "expand-region" '~mark-html-attr 'er/mark-html-attribute)
   (~defalias-when-load "expand-region" '~mark-paragraph 'er/mark-paragraph)
@@ -350,9 +352,9 @@
         ("p" "Mark previous like this" mc/mark-previous-like-this)
         ("a" "Mark all in region"      mc/mark-all-in-region)]
        ["Meta"
-      ("C-g"      "Quit menu" transient-quit-all)
-      ("q"        "Quit menu" transient-quit-all)
-      ("<escape>" "Back"      transient-quit-one)]]))
+        ("C-g"      "Quit menu" transient-quit-all)
+        ("q"        "Quit menu" transient-quit-all)
+        ("<escape>" "Back"      transient-quit-one)]]))
   )
 ;; TODO RIGHT HERE puni-slurp-forward
 ;; TODO RIGHT HERE puni-split
