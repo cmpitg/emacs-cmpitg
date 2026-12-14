@@ -956,7 +956,6 @@ sequence, and its index within the sequence."
 
 (use-package apheleia
   :ensure t
-  :after web-mode
   :config
   (apheleia-global-mode 1)
   ;; For Django
