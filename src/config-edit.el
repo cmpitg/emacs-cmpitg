@@ -692,31 +692,53 @@ might need manual refreshing."
   :ensure t
   :mode "\\.clj\\'"
   :config
-  (progn
-    (define-clojure-indent
-     (defroutes 'defun)
-     (GET 2)
-     (POST 2)
-     (PUT 2)
-     (DELETE 2)
-     (HEAD 2)
-     (ANY 2)
-     (context 2)
-     (tabular '(2 1))
-     (are '(2 1))
-     (keep-focused 1))))
+  (define-clojure-indent
+   (defroutes 'defun)
+   (GET 2)
+   (POST 2)
+   (PUT 2)
+   (DELETE 2)
+   (HEAD 2)
+   (ANY 2)
+   (context 2)
+   (tabular '(2 1))
+   (are '(2 1))
+   (keep-focused 1)
+   (match 1)))
 
 (use-package flycheck-clj-kondo
   :ensure t
   :after clojure-mode
   :init
-  (progn
-    (defun my/enable-clj-syntax-check ()
-      "Enables syntax check for Clojure."
-      (interactive)
-      (flycheck-mode 1))
+  (defun my/enable-clj-syntax-check ()
+    "Enables syntax check for Clojure."
+    (interactive)
+    (flycheck-mode 1))
+  (add-hook 'clojure-mode-hook #'my/enable-clj-syntax-check))
 
-    (add-hook 'clojure-mode-hook #'my/enable-clj-syntax-check)))
+;; TODO: Build a transient menu for this
+;; (("M-SPC u j d p a" . #'~clojure/add-dependency)
+;;  ("M-SPC u j d d d" . #'cider-doc)
+;;  ("M-SPC u j d d a" . #'cider-apropos)
+;;  ("M-SPC u j n s e" . #'cider-eval-ns-form)
+;;  ("M-SPC u j n s b" . #'cider-browse-ns)
+;;  ("M-SPC u j n s ." . #'cider-find-ns)
+;;  ("M-SPC u j n s r" . #'cljr-add-require-to-ns)
+;;  ("M-SPC u j b l" . #'cider-load-buffer)
+;;  ("M-SPC u j f l" . #'cider-load-file)
+;;  ("M-SPC u j f a" . #'cider-load-all-files)
+;;  ("M-SPC u j r e" . #'cider-eval-region)
+;;  ("M-SPC u j l s" . #'cider-switch-to-repl-buffer)
+;;  ("M-SPC u j l c" . #'cider-repl-clear-buffer)
+;;  ("M-SPC u j l n" . #'cider-repl-set-ns)
+;;  ("M-SPC u j a" . #'clojure-align)
+;;  ("M-SPC u j ." . #'cider-find-var)
+;;  ("M-SPC u j ," . #'cider-pop-back)
+;;  ("M-SPC u j p p" . #'cider-pprint-eval-last-sexp)
+;;  ("M-SPC u j e e" . #'cider-eval-last-sexp)
+;;  ("M-SPC u j e f" . #'cider-eval-defun-at-point)
+;;  ("M-SPC u j e s" . #'cider-eval-sexp-at-point)
+;;  ("M-SPC u j t f" . #'~cider-format-defun))
 
 (use-package cider
   :ensure t
@@ -724,28 +746,6 @@ might need manual refreshing."
   :hook (((cider-repl-mode) . subword-mode)
          ((clojure-mode
            cider-mode) . eldoc-mode))
-  :bind* (("M-SPC u j d p a" . #'~clojure/add-dependency)
-          ("M-SPC u j d d d" . #'cider-doc)
-          ("M-SPC u j d d a" . #'cider-apropos)
-          ("M-SPC u j n s e" . #'cider-eval-ns-form)
-          ("M-SPC u j n s b" . #'cider-browse-ns)
-          ("M-SPC u j n s ." . #'cider-find-ns)
-          ("M-SPC u j n s r" . #'cljr-add-require-to-ns)
-          ("M-SPC u j b l" . #'cider-load-buffer)
-          ("M-SPC u j f l" . #'cider-load-file)
-          ("M-SPC u j f a" . #'cider-load-all-files)
-          ("M-SPC u j r e" . #'cider-eval-region)
-          ("M-SPC u j l s" . #'cider-switch-to-repl-buffer)
-          ("M-SPC u j l c" . #'cider-repl-clear-buffer)
-          ("M-SPC u j l n" . #'cider-repl-set-ns)
-          ("M-SPC u j a" . #'clojure-align)
-          ("M-SPC u j ." . #'cider-find-var)
-          ("M-SPC u j ," . #'cider-pop-back)
-          ("M-SPC u j p p" . #'cider-pprint-eval-last-sexp)
-          ("M-SPC u j e e" . #'cider-eval-last-sexp)
-          ("M-SPC u j e f" . #'cider-eval-defun-at-point)
-          ("M-SPC u j e s" . #'cider-eval-sexp-at-point)
-          ("M-SPC u j t f" . #'~cider-format-defun))
   :init
   (progn
     (require 'seq)
@@ -772,7 +772,7 @@ sequence, and its index within the sequence."
     "Interactively calls `cider-connect', saving the current cursor position."
     (interactive)
     (save-excursion
-      (call-interactively 'cider-format-defun)))
+      (call-interactively 'cider-format-defun-at-point)))
 
   ;; Only display eldoc for current function/macro, not current symbol
   (setq cider-eldoc-display-for-symbol-at-point nil)
@@ -805,6 +805,45 @@ sequence, and its index within the sequence."
   (bind-key "<M-return>" #'cider-eval-defun-at-point cider-mode-map)
   (bind-key "<S-return>" #'cider-eval-sexp-at-point  cider-mode-map)
   (bind-key "M-q"        #'~cider-format-defun       cider-mode-map))
+
+;;
+;; KDL config language
+;;
+;; Ref: https://github.com/taquangtrung/emacs-kdl-mode
+;; Ref: https://github.com/tree-sitter-grammars/tree-sitter-kdl
+;;
+
+(use-package kdl-mode
+  :ensure t
+  :mode "\\.kdl\\'"
+  :init
+  ;; Add the grammar source to Emacs
+  (add-to-list 'treesit-language-source-alist
+               '(kdl "https://github.com/tree-sitter-grammars/tree-sitter-kdl"))
+  ;; Run M-x treesit-install-language-grammar RET kdl RET to compile it
+  ;; (kdl-install-tree-sitter-grammar)
+  (treesit-install-language-grammar 'kdl)
+
+  ;; FIXME Workaround for Emacs <31
+  (unless (fboundp 'treesit-query-valid-p)
+    (defun treesit-query-valid-p (language query)
+      "Return non-nil if QUERY is valid in LANGUAGE, nil otherwise."
+      (ignore-errors (treesit-query-compile language query t) t))))
+
+;; (use-package tree-sitter-kdl
+;;   :ensure (:host github :repo "tree-sitter-grammars/tree-sitter-kdl" :rev :newest)
+;;   :init
+;;   ;; Add the grammar source to Emacs
+;;   (add-to-list 'treesit-language-source-alist
+;;              '(kdl "https://github.com/tree-sitter-grammars/tree-sitter-kdl"))
+;;   ;; Run M-x treesit-install-language-grammar RET kdl RET to compile it
+;;   (kdl-install-tree-sitter-grammar)
+
+;;   ;; FIXME Workaround for Emacs <31
+;;   (unless (fboundp 'treesit-query-valid-p)
+;;     (defun treesit-query-valid-p (language query)
+;;       "Return non-nil if QUERY is valid in LANGUAGE, nil otherwise."
+;;       (ignore-errors (treesit-query-compile language query t) t))))
 
 ;;
 ;; Scheme development
