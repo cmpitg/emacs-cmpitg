@@ -29,6 +29,7 @@
 (require 'rmacs:config-core-ux                        "config-core-ux")
 (require 'rmacs:config-themes                         "config-themes")
 (require 'rmacs:config-core-keybindings               "config-core-keybindings")
+(require 'rmacs:config-acme-tags                      "config-acme-tags.el")
 (require 'rmacs:config-module-convenient-buffer-shell "config-module-convenient-buffer-shell")
 
 (require 'rmacs:config-functions                      "config-functions")

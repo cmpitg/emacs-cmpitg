@@ -1,7 +1,7 @@
 ;; -*- no-byte-compile: t; lexical-binding: t; -*-
 
 ;;
-;; Copyright (C) 2018-2025 Ha-Duong Nguyen (@cmpitg)
+;; Copyright (C) 2018-2026 Ha-Duong Nguyen (@cmpitg)
 ;;
 ;; This project is free software: you can redistribute it and/or modify it
 ;; under the terms of the GNU General Public License as published by the Free
@@ -53,6 +53,7 @@
 (require 'rmacs:config-core-ux                        "config-core-ux")
 (require 'rmacs:config-themes                         "config-themes")
 (require 'rmacs:config-core-keybindings               "config-core-keybindings")
+(require 'rmacs:config-acme-tags                      "config-acme-tags.el")
 (require 'rmacs:config-module-convenient-buffer-shell "config-module-convenient-buffer-shell")
 
 ;;
