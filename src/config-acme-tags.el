@@ -1,7 +1,7 @@
 ;; -*- lexical-binding: t -*-
 
 ;;
-;; Copyright (C) 2018-2026 Ha-Duong Nguyen (@cmpitg)
+;; Copyright (C) 2026 Ha-Duong Nguyen (@cmpitg)
 ;;
 ;; This project is free software: you can redistribute it and/or modify it
 ;; under the terms of the GNU General Public License as published by the Free
@@ -147,14 +147,14 @@
        :action #'er/expand-region
        :action-help "expand current region")
       (svg-line-seg
-       "undo "
-       :id '~acme-tags/tag/undo
+       "un "
+       :id '~acme-tags/tag/un
        :help "undo"
        :action #'undo
        :action-help "undo")
       (svg-line-seg
-       "vundo "
-       :id '~acme-tags/tag/vundo
+       "vun "
+       :id '~acme-tags/tag/vun
        :help "vundo"
        :action #'vundo
        :action-help "tree-undo")
@@ -262,7 +262,9 @@ TODO: Describe the tag building from file"
                row-conditional-utils)))
    :background (lambda () "#e7edf6")
    :foreground (lambda () "#2a4d77")
-   :font-size 16)
+   :font "Roboto"
+   :font-size 17
+   :char-advance-ratio 0.5)
 
   ;; (De)activation with
   (svg-line-activate '~acme-tags/header-line)
