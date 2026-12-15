@@ -769,6 +769,12 @@ is reached."
         (string-join "")
         insert)))
 
+  (cl-defun ~append-buffer (&rest args)
+    "Appends text to the end of a buffer"
+    (save-excursion
+      (end-of-buffer)
+      (apply #'insert args)))
+
   (defun ~insert-path (&optional path)
     "Inserts path to the current point."
     (interactive "GPath:")
