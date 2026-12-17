@@ -2325,23 +2325,143 @@ useful when building text-based interactive application."
          (dir-browser:render-dir path))))
 
   ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+  ;; Wrap trailing comments at the *right* column
+  ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+  (defun ~my/wrap-trailing-comment (beg end)
+    "Align wrapped trailing comments under the comment, from BEG to END.
+
+E.g. With the following code:
+
+(message \"Hello world\")  ; Lorem ipsum Lorem ipsum Lorem ipsum
+
+if wrapping happens at column 40, the buffer will display:
+
+(message \"Hello world\")  ; Lorum ipsum
+                           ; Lorem ipsum
+                           ; Lorem ipsum
+
+Note that the wrapping is purely visual, not physical."
+    (save-excursion
+      (goto-char beg)
+      (forward-line 0)
+      (setq beg (point))
+      (while (and (< (point) end) (not (eobp)))
+        (let* ((bol (point))
+               (eol (line-end-position))
+
+               (next-pos (line-beginning-position 2))
+
+               (state (syntax-ppss eol))
+               (start (and (nth 4 state) (nth 8 state))))
+          ;; Clear only what this function set earlier
+          (when (get-text-property bol '~txt-prop/trailing)
+            (remove-text-properties bol next-pos '(wrap-prefix nil ~txt-prop/trailing nil)))
+
+          (when (and start (> start bol))
+            (goto-char start)
+            (let ((col (current-column)))
+              (when (and (< col (- fill-column 10))    ; leave room for text
+                         (> col (current-indentation)) ; code precedes the comment
+                         (looking-at "\\(?:\\s<+\\|//+\\)[ \t]*"))
+                (put-text-property
+                 bol next-pos 'wrap-prefix
+                 (concat
+                  ;; (propertize " " 'display `(space :align-to ,col))
+                  (make-string col ?\s)
+                  (propertize (match-string-no-properties 0)
+                              'face 'font-lock-comment-face)))
+                (put-text-property bol next-pos '~txt-prop/trailing t))))
+
+          (goto-char next-pos)))
+      `(jit-lock-bounds ,beg . ,(point))))
+  (defun ~my/wrap-trailing-comment (beg end)
+    "Align wrapped trailing comments under the comment, from BEG to END.
+
+E.g. with the following code:
+
+  (message \"Hello world\")  ; Lorem ipsum Lorem ipsum Lorem ipsum
+
+if wrapping happens at column 40, the buffer will display:
+
+  (message \"Hello world\")  ; Lorem ipsum
+                           ; Lorem ipsum
+                           ; Lorem ipsum
+
+Note that the wrapping is purely visual, not physical."
+    (save-excursion
+      (goto-char beg)
+      (forward-line 0)
+      (setq beg (point))
+      (while (and (< (point) end) (not (eobp)))
+        (let* ((bol (point))
+               (eol (line-end-position))
+               (next-pos (line-beginning-position 2))
+               (state (syntax-ppss eol))
+               (start (and (nth 4 state) (nth 8 state)))
+               (ours (get-text-property bol '~txt-prop/trailing)))
+          ;; Clear only what this function set earlier
+          (when ours
+            (when (eq ours (get-text-property bol 'wrap-prefix))
+              (remove-text-properties bol next-pos '(wrap-prefix nil)))
+            (remove-text-properties bol next-pos '(~txt-prop/trailing nil)))
+
+          (when (and start (> start bol))
+            (goto-char start)
+            (let ((col (current-column)))
+              (when (and (< col (- fill-column 10))     ; leave room for text
+                         (> col (current-indentation))  ; code precedes the comment
+                         (looking-at "\\(?:\\s<+\\|//+\\)[ \t]*"))
+                (let ((prefix (concat
+                               (make-string col ?\s)
+                               (propertize (match-string-no-properties 0)
+                                           'face 'font-lock-comment-face))))
+                  (put-text-property bol next-pos 'wrap-prefix prefix)
+                  (put-text-property bol next-pos '~txt-prop/trailing prefix)))))
+
+          (goto-char next-pos)))
+      `(jit-lock-bounds ,beg . ,(point))))
+
+  (defun ~my/setup-trailing-comment-wrap ()
+    (interactive)
+    (jit-lock-mode 1)
+    ;; Depth 100: run after visual-wrap, so this prefix wins
+    (add-hook 'jit-lock-functions #'~my/wrap-trailing-comment 100 t)
+    (jit-lock-refontify))
+
+  (defun ~enable-trailing-comment-wrap ()
+    "Enables the wrapping of trailing comment."
+    (interactive)
+    (add-hook 'prog-mode-hook #'~my/setup-trailing-comment-wrap)
+    (add-hook 'visual-wrap-prefix-mode-hook #'~my/setup-trailing-comment-wrap))
+
+  (defun ~disable-trailing-comment-wrap ()
+    "Disables the wrapping of trailing comment."
+    (interactive)
+    (remove-hook 'prog-mode-hook #'~my/setup-trailing-comment-wrap)
+    (remove-hook 'visual-wrap-prefix-mode-hook #'~my/setup-trailing-comment-wrap))
+
+  ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
   ;; High-level functions for better UX
   ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
   (defun ~turn-on-soft-wrapping ()
     "Turns on soft-wrapping."
     (interactive)
-    (turn-off-auto-fill)
-    (turn-on-visual-line-mode)
+    (auto-fill-mode -1)
+    (visual-line-mode 1)
     (when (featurep 'visual-fill-column)
-      (turn-on-visual-fill-column-mode)))
+      (visual-fill-column-mode 1))
+    (visual-wrap-prefix-mode 1)
+    (~my/setup-trailing-comment-wrap))
 
   (defun ~turn-off-soft-wrapping ()
     "Turns off soft-wrapping."
     (interactive)
     (visual-line-mode -1)
     (when (featurep 'visual-fill-column)
-      (visual-fill-column-mode -1)))
+      (visual-fill-column-mode -1))
+    (visual-wrap-prefix-mode -1))
 
   (defun ~toggle-soft-wrapping ()
     "Toggles on soft-wrapping mode."
