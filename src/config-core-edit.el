@@ -420,7 +420,9 @@ recursively."
   :ensure t
   :config
   (helix-mode)
-  (helix-jj-setup 0.2))
+  (helix-jj-setup 0.16)
+  ;; Don't fucking mess with popular keybindings
+  (define-key helix-normal-state-keymap (kbd "C-c") nil))
 ;; (use-package hel
 ;;   :ensure t
 ;;   :custom (inhibit-startup-screen t)
