@@ -2508,25 +2508,24 @@ Note that the wrapping is purely visual, not physical."
     (interactive)
     (auto-fill-mode -1)
     (visual-line-mode 1)
-    (when (featurep 'visual-fill-column)
-      (visual-fill-column-mode 1))
-    (visual-wrap-prefix-mode 1)
+    ;; (when (featurep 'visual-fill-column)
+    ;;   (visual-fill-column-mode 1))
+    ;; (visual-wrap-prefix-mode 1)
     (~my/setup-trailing-comment-wrap))
 
   (defun ~turn-off-soft-wrapping ()
     "Turns off soft-wrapping."
     (interactive)
     (visual-line-mode -1)
-    (when (featurep 'visual-fill-column)
-      (visual-fill-column-mode -1))
-    (visual-wrap-prefix-mode -1))
+    ;; (when (featurep 'visual-fill-column)
+    ;;   (visual-fill-column-mode -1))
+    ;; (visual-wrap-prefix-mode -1)
+    )
 
   (defun ~toggle-soft-wrapping ()
     "Toggles on soft-wrapping mode."
     (interactive)
-    (let* ((soft-wrapped? (if (featurep 'visual-fill-column)
-                              visual-fill-column-mode
-                            visual-line-mode)))
+    (let* ((soft-wrapped? visual-line-mode))
       (if soft-wrapped?
           (~turn-off-soft-wrapping)
         (~turn-on-soft-wrapping))))
