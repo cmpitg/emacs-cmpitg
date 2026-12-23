@@ -396,6 +396,7 @@ selection or end-of-line."
 ;; Emoji
 ;; Ref: https://github.com/iqbalansari/emacs-emojify
 (use-package emojify
+  :disabled t
   :ensure t
   :init (global-emojify-mode))
 
