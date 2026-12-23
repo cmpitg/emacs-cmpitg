@@ -2712,6 +2712,58 @@ Note that the wrapping is purely visual, not physical."
   (setq-default major-mode 'org-mode))
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; Org: Setting padding across headings
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+;; (with-eval-after-load "org"
+;;   (defvar ~*org-heading-gap* 14
+;;     "Extra space above each Org heading, in pixels.")
+;;   (defun ~my/org-space-headings (beg end)
+;;     "Add a gap before each Org heading between BEG and END."
+;;     (save-excursion
+;;       (goto-char beg)
+;;       (forward-line -1)
+;;       (while (search-forward "\n" end t)
+;;         (if (looking-at-p "\\*+ ")
+;;             (put-text-property (1- (point)) (point)
+;;                                'line-spacing ~*org-heading-gap*)
+;;           (remove-text-properties (1- (point)) (point)
+;;                                   '(line-spacing nil))))))
+;;   (defun ~my/org-enable-heading-gaps ()
+;;     "Turn on heading gaps in the current Org buffer."
+;;     (jit-lock-register #'~my/org-space-headings))
+;;   (add-hook 'org-mode-hook #'~my/org-enable-heading-gaps)
+
+;;   ;; Use variable-pitch fonts where it makes sense
+;;   (defconst ~+org-inline-code-faces+
+;;     '(org-code org-verbatim)
+;;     "Org faces for code within text, sized relative to the text around it.")
+;;   (defconst ~+org-block-faces+
+;;     '(org-block org-block-begin-line org-block-end-line
+;;                 org-table org-formula org-checkbox
+;;                 org-meta-line org-document-info-keyword org-indent
+;;                 org-drawer org-special-keyword org-property-value)
+;;     "Org faces for monospaced elements, sized like the default font.")
+;;   (defun ~set-org-fixed-pitch ()
+;;     "Make code, blocks and tables monospaced in Org.
+;; Run this again after loading another theme."
+;;     (interactive)
+;;     (dolist (face (append ~+org-inline-code-faces+ ~+org-block-faces+))
+;;       (when (facep face)
+;;         (let ((parents (face-attribute face :inherit)))
+;;           (set-face-attribute
+;;            face nil
+;;            :inherit (cons 'fixed-pitch
+;;                           (unless (eq parents 'unspecified)
+;;                             (remq 'fixed-pitch (ensure-list parents))))
+;;            :height (if (memq face ~+org-block-faces+)
+;;                        (face-attribute 'default :height)
+;;                      ;; Inline code size relative to the text around it.
+;;                      0.9))))))
+;;   ;; `org-indent' is defined separately, when `org-indent-mode' loads.
+;;   (with-eval-after-load 'org-faces (~set-org-fixed-pitch)))
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; Exec org src block in a terminal emulator, pausing before exiting
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
