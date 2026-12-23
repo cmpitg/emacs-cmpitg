@@ -702,6 +702,7 @@ Source: http://stackoverflow.com/a/4717026/219881"
 
   (cl-defun ~defalias-propagate (symbol &rest actual-symbol-list)
     "`defalias' the `symbol' based on the list of `(package . symbol)'."
+    (fset symbol #'~not-implemented)
     (cl-loop for (p . s) in actual-symbol-list
              do (with-eval-after-load p
                   (defalias symbol s))))
