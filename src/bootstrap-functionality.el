@@ -141,6 +141,61 @@
 ;; Disable Tramp autosave
 (setq tramp-auto-save-directory "/tmp/")
 
+;; Tramp: No locks and cache for remote files
+(setq remote-file-name-inhibit-locks t)
+(setq remote-file-name-inhibit-cache nil)
+
+;; Tramp: Reduce logging overhead and dir-locals lookup
+(setq tramp-verbose 1)
+(setq enable-remote-dir-locals nil)
+
+;; Tramp: Disable VC checks over TRAMP (huge speedup on find-file)
+(setq vc-ignore-dir-regexp
+      (format "\\(%s\\)\\|\\(%s\\)"
+              vc-ignore-dir-regexp
+              tramp-file-name-regexp))
+
+;; Tramp: Use SSH ControlMaster
+;; (setq tramp-use-ssh-controlmaster-options nil)
+
+;; Tramp: Keep auto-saves and backups local
+(setq remote-file-name-inhibit-auto-save-visited t)
+(setq backup-directory-alist
+      `(("." . ,(expand-file-name "backups" user-emacs-directory))))
+(add-to-list 'auto-save-file-name-transforms
+             `("\\`/[^/]*:\\([^/]*/\\)*\\([^/]*\\)\\'" ,(expand-file-name "autosaves/\\2" user-emacs-directory) t))
+
+;; Tramp: Use direct async processes (dramatically speeds up Magit, compilation, and shells)
+;; (connection-local-set-profile-variables
+;;  'remote-direct-async-process
+;;  '((tramp-direct-async-process . t)))
+;; (connection-local-set-profiles
+;;  '(:application tramp :protocol "ssh")
+;;  'remote-direct-async-process)
+
+(with-eval-after-load 'tramp
+  ;; Tell TRAMP to bypass the remote login shell and execute NixOS sh directly
+  (add-to-list 'tramp-connection-properties
+               (list (regexp-quote "/sshx:")
+                     "remote-shell" "/run/current-system/sw/bin/sh"))
+  ;; Avoid /bin/sh prompt-parsing hangs under sudo on NixOS
+  (connection-local-set-profile-variables
+   'remote-bash
+   '((tramp-remote-shell . "/run/current-system/sw/bin/bash")
+     (tramp-remote-shell-args . ("-c"))))
+
+  (connection-local-set-profiles
+   '(:application tramp :protocol "sudo")
+   'remote-bash)
+
+  ;; Ensure TRAMP finds NixOS binaries once inside sh
+  (add-to-list 'tramp-remote-path "/run/current-system/sw/bin")
+  (add-to-list 'tramp-remote-path 'tramp-own-remote-path)
+  )
+
+;; Tramp: Stop overriding ControlPath and ControlMaster internally, use the external ControlMaster
+(setq tramp-use-connection-share nil)
+
 ;; Don't let the cursor go into minibuffer prompt
 ;; Ref: http://ergoemacs.org/emacs/emacs_stop_cursor_enter_prompt.html
 ;; Ref: https://github.com/minad/vertico
