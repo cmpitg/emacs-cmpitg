@@ -2692,6 +2692,50 @@ Note that the wrapping is purely visual, not physical."
   (setq-default major-mode 'org-mode))
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; Exec org src block in a terminal emulator, pausing before exiting
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+(require 'ob)
+(require 'cl-lib)
+
+(defvar ~*org-babel-terminal* '("x-terminal-emulator" "-e")
+  "Terminal command and its exec flag, as a list.")
+
+(cl-defun ~org-babel-execute-term-fn (&optional (in-project-dir? t))
+  "Returns a function to execute an org-babel src block in a terminal emulator, pausing before it closes."
+  #'(lambda (body params)
+      "Run BODY as a script in an external terminal, pausing before it closes."
+      (let* ((shebang (or (cdr (assq :shebang params)) "#!/usr/bin/env sh"))
+             (dir (cdr (assq :dir params)))
+             (script (make-temp-file "org-term-" nil ".sh"))
+             (default-directory (if dir
+                                    (expand-file-name dir)
+                                  (if in-project-dir?
+                                      (~get-current-project-root)
+                                    default-directory))))
+        (with-temp-file script
+          (insert shebang "\n"
+                  "trap 'printf \"\\nPress Enter to close... \"; read _; rm -f -- \"$0\"' EXIT\n"
+                  (org-babel-expand-body:generic body params)
+                  "\n"))
+        (set-file-modes script #o700)
+        (make-process :name "org-term"
+                      :command (append ~*org-babel-terminal*
+                                       (list "env" "--chdir" default-directory script)))
+        nil)))
+
+(defun org-babel-execute:term (body params)
+  "Run BODY as a script in an external terminal, pausing before it closes."
+  (funcall (~org-babel-execute-term-fn t) body params))
+
+(defun org-babel-execute:proj-term (body params)
+  "Run BODY as a script in an external terminal, pausing before it closes."
+  (funcall (~org-babel-execute-term-fn t) body params))
+
+(add-to-list 'org-src-lang-modes '("term" . sh))
+(add-to-list 'org-src-lang-modes '("proj-term" . sh))
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; Directory browsing with Dired
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
