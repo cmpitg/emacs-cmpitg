@@ -1611,10 +1611,12 @@ which is loaded lazily get loaded."
   ;; History management
   ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
+  ;; TODO Check add-to-history
   (cl-defun ~add-to-history-file (history-path line &key (max-history 1000))
     "Saves a line to a history file."
-    (~exec-|-async (concat line "\n")
-                   ("add-to-history" "--max-history" (number-to-string max-history) history-path)))
+    (~comment
+     (~exec-|-async (concat line "\n")
+                    ("add-to-history" "--max-history" (number-to-string max-history) history-path))))
 
   (cl-defun ~add-arg-to-history-fn (history-path action-fn &key (max-history 3000))
     "Returns a function that records text to a history file, then performs the action defined by ACTION-FN."
