@@ -198,6 +198,13 @@
 (use-package hi-lock
   :commands (highlight-phrase highlight-regexp))
 
+;; Mixed-pitch mode for Emacs
+;; Ref: https://github.com/emacsmirror/mixed-pitch
+;; Note: Check if there's significant performance panalty
+;; (use-package mixed-pitch
+;;   :ensure t
+;;   :hook (org-mode . mixed-pitch-mode))
+
 ;; Soft-wrapping long lines
 ;; Ref: https://github.com/joostkremers/visual-fill-column
 (use-package visual-fill-column
@@ -238,83 +245,99 @@
 ;; Ref: http://endlessparentheses.com/eval-result-overlays-in-emacs-lisp.html
 ;; TODO - URGENT Clean up the following code
 
-(use-package cider
-  :ensure t)
-(autoload 'cider--make-result-overlay "cider-overlays")
+;; (use-package cider
+;;   :ensure t)
+;; (autoload 'cider--make-result-overlay "cider-overlays")
 
-(with-eval-after-load "cider-overlays"
-  (defun blink:display-value (value point)
-    "Displays a value in an overlay at a point."
-    (let ((comment-start (if (null comment-start) ";" comment-start)))
-      (cider--make-result-overlay (format "%S" value)
-        :where point
-        :duration 'command))
-    value)
+(~defalias-propagate 'blink:display-value
+                     '("cider-overlays" . (lambda (value point)
+                                            "Displays a value in an overlay at a point with `cider-overlays'."
+                                            (cider--make-result-overlay (format "%S" value)
+                                              :where point
+                                              :duration 'command)
+                                            value))
+                     '("eros" . (lambda (value point)
+                                  "Displays a value in an overlay at a point with `eros'."
+                                  (setq eros--last-result value)
+                                  (eros-eval-overlay (format "%S" value) point))))
 
-  (defun blink:display-value-at-point (value)
-    "Displays `value' in an overlay at current point."
-    (blink:display-value value (point)))
+(defun blink:display-value-at-point (value)
+  "Displays `value' in an overlay at current point."
+  (blink:display-value value (point)))
 
-  (defun blink:display-value-at-end-of-selection (value)
-    "Displays `value' in an overlay at the end of the current
+(defun blink:display-value-at-end-of-selection (value)
+  "Displays `value' in an overlay at the end of the current
 selection or current point."
-    (blink:display-value value (if (region-active-p)
-                                   (region-end)
-                                 (point))))
+  (blink:display-value value (if (region-active-p)
+                                 (region-end)
+                               (point))))
 
-  (defun blink:display-value-at-end-of-defun (value)
-    "Displays `value' in an overlay at end-of-defun."
-    (blink:display-value value (save-excursion
-                                 (end-of-defun)
-                                 (point))))
+(defun blink:display-value-at-end-of-defun (value)
+  "Displays `value' in an overlay at end-of-defun."
+  (blink:display-value value (save-excursion
+                               (end-of-defun)
+                               (point))))
 
-  (defun blink:display-value-at-end-of-selection-or-defun (value)
-    "Displays `value' in an overlay at the end of the current
+(defun blink:display-value-at-end-of-selection-or-defun (value)
+  "Displays `value' in an overlay at the end of the current
 selection or end-of-defun."
-    (blink:display-value value (if (region-active-p)
-                                   (region-end)
-                                 (save-excursion
-                                   (end-of-defun)
-                                   (point)))))
+  (blink:display-value value (if (region-active-p)
+                                 (region-end)
+                               (save-excursion
+                                 (end-of-defun)
+                                 (point)))))
 
-  (defun blink:display-value-at-end-of-selection-or-line (value)
-    "Displays `value' in an overlay at the end of the current
+(defun blink:display-value-at-end-of-selection-or-line (value)
+  "Displays `value' in an overlay at the end of the current
 selection or end-of-line."
-    (blink:display-value value (if (region-active-p)
-                                   (region-end)
-                                 (point-at-eol))))
+  (blink:display-value value (if (region-active-p)
+                                 (region-end)
+                               (point-at-eol))))
 
-  (defun blink:display-value-at-end-of-sexp (value)
-    "Displays `value' in an overlay at end of the current sexp."
-    (blink:display-value-at-end-of-defun value (save-excursion
-                                                 (sp-up-sexp)
-                                                 (point))))
+(defun blink:display-value-at-end-of-sexp (value)
+  "Displays `value' in an overlay at end of the current sexp."
+  (blink:display-value-at-end-of-defun value (save-excursion
+                                               (sp-up-sexp)
+                                               (point))))
 
-  (defun blink:enable ()
-    (interactive)
+(defun blink:enable ()
+  (interactive)
+  (when (not (featurep 'eros))
     (advice-add 'eval-last-sexp :filter-return #'blink:display-value-at-point)
-    (advice-add 'pp-eval-last-sexp :filter-return #'blink:display-value-at-point)
-    (advice-add 'eval-defun :filter-return #'blink:display-value-at-end-of-defun)
-    (advice-add '~eval-current-sexp :filter-return #'blink:display-value-at-end-of-sexp)
-    (advice-add 'eval-region :filter-return #'blink:display-value-at-end-of-selection)
-    (advice-add '~eval-region :filter-return #'blink:display-value-at-end-of-selection)
-    (advice-add '~execute :filter-return #'blink:display-value-at-end-of-selection-or-line)
-    (advice-add '~execute-line :filter-return #'blink:display-value-at-end-of-selection-or-line))
+    (advice-add 'eval-defun :filter-return #'blink:display-value-at-end-of-defun))
+  (advice-add 'pp-eval-last-sexp :filter-return #'blink:display-value-at-point)
+  (advice-add '~eval-current-sexp :filter-return #'blink:display-value-at-end-of-sexp)
+  (advice-add 'eval-region :filter-return #'blink:display-value-at-end-of-selection)
+  (advice-add '~eval-region :filter-return #'blink:display-value-at-end-of-selection)
+  (advice-add '~execute :filter-return #'blink:display-value-at-end-of-selection-or-line)
+  (advice-add '~execute-line :filter-return #'blink:display-value-at-end-of-selection-or-line))
 
-  (defun blink:disable ()
-    (interactive)
+(defun blink:disable ()
+  (interactive)
+  (when (not (featurep 'eros))
     (advice-remove 'eval-last-sexp #'blink:display-value-at-point)
-    (advice-remove 'pp-eval-last-sexp #'blink:display-value-at-point)
-    (advice-remove 'eval-defun #'blink:display-value-at-end-of-defun)
-    (advice-remove '~eval-current-sexp #'blink:display-value-at-end-of-sexp)
-    (advice-remove 'eval-region #'blink:display-value-at-end-of-selection)
-    (advice-remove '~eval-region #'blink:display-value-at-end-of-selection)
-    (advice-remove '~execute #'blink:display-value-at-end-of-selection-or-line)
-    (advice-remove '~execute-line #'blink:display-value-at-end-of-selection-or-line))
+    (advice-remove 'eval-defun #'blink:display-value-at-end-of-defun))
+  (advice-remove 'pp-eval-last-sexp #'blink:display-value-at-point)
+  (advice-remove '~eval-current-sexp #'blink:display-value-at-end-of-sexp)
+  (advice-remove 'eval-region #'blink:display-value-at-end-of-selection)
+  (advice-remove '~eval-region #'blink:display-value-at-end-of-selection)
+  (advice-remove '~execute #'blink:display-value-at-end-of-selection-or-line)
+  (advice-remove '~execute-line #'blink:display-value-at-end-of-selection-or-line))
 
-  (blink:enable)
-  ;; (blink:disable)
-  )
+;; (blink:enable)
+;; (blink:disable)
+
+(use-package eros
+  :ensure t
+  :config
+  (eros-mode 1)
+  (blink:enable))
+
+(~comment
+ (+ 1 1)
+ (blink:enable)
+ (eros-mode -1))
+
 ;; ;; Buffer list sidebar
 ;; ;; Ref: https://github.com/jojojames/ibuffer-sidebar
 ;; (use-package ibuffer-sidebar
