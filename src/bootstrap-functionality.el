@@ -2672,6 +2672,9 @@ Note that the wrapping is purely visual, not physical."
   (with-eval-after-load "cider"
     (setq org-babel-clojure-backend 'cider))
 
+  ;; Don't execute code block when exporting
+  (setf (alist-get :eval org-babel-default-header-args) "never-export")
+
   ;; org-babel
   (setq org-babel-load-languages
         '((emacs-lisp . t)
