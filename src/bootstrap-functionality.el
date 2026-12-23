@@ -77,14 +77,16 @@
 (setq scroll-step 3)
 (setq scroll-conservatively 10000)
 
+;; Use the system font by default, then customize it below.
 ;; Use system font by default
 (setq font-use-system-font t)
 ;; But do customize font
-(defun ~set-gui-font ()
+(defun ~set-gui-font (&optional monospace-font variable-font)
   (interactive)
   (message "Setting GUI fonts")
-  (let ((font (format "%s" (~get-default-monospace-font)))
-        (variable-pitch-font (~get-default-font)))
+  (let ((font (format "%s" (or monospace-font
+                               (~get-default-monospace-font))))
+        (variable-pitch-font (or variable-font (~get-default-font))))
     (set-frame-font font nil t)
     (add-to-list 'default-frame-alist `(font . ,font))
     (custom-theme-set-faces 'user
@@ -102,11 +104,12 @@
                         :family "Go"
                         :height 130
                         :width 'condensed)))
-(defun ~set-org-fonts ()
+(defun ~set-org-fonts (&optional variable-font)
+  "Set the Org heading fonts, picking VARIABLE-FONT if not given."
   (interactive)
   (message "Setting org fonts")
   (let* ((monospace-font `(:font ,(~get-default-monospace-font)))
-         (variable-font `(:font ,(~get-default-font)))
+         (variable-font `(:font ,(or variable-font (~get-default-font))))
          (base-font-color (face-foreground 'default nil 'default))
          (headline `(:inherit default :weight bold :foreground ,base-font-color))
          (base-height 1.5))
@@ -120,16 +123,33 @@
                             `(org-level-2 ((t (,@headline ,@variable-font :height ,(* base-height 1.2)))))
                             `(org-level-1 ((t (,@headline ,@variable-font :height ,(* base-height 1.25)))))
                             `(org-document-title ((t (,@headline ,@variable-font :height 1.3 :underline nil)))))))
+(defun ~my/set-fonts (&optional frame)
+  "Pick fonts once and apply them everywhere, if FRAME is graphical."
+  (let ((frame (or frame (selected-frame))))
+    (when (display-graphic-p frame)
+      (with-selected-frame frame
+        ;; Don't set fonts if already done
+        (remove-hook 'after-make-frame-functions #'~my/set-fonts)
+        (let ((monospace-font (~get-default-monospace-font))
+              (variable-font (~get-default-font)))
+          ;; Order matters here.
+          (~set-org-fonts variable-font)
+          (~set-gui-font monospace-font variable-font))))))
+;; The first frame, when Emacs starts without the daemon.
+(add-hook 'window-setup-hook #'~my/set-fonts)
+;; Every frame created after that, including the daemon's.
+(add-hook 'after-make-frame-functions #'~my/set-fonts)
+
 ;; Order matters here
 ;; Note: This might make Emacs running in daemon mode not able to create a GUI frame!!!
 ;; (add-hook 'window-setup-hook #'~set-org-fonts)
 ;; (add-hook 'window-setup-hook #'~set-gui-font)
-(add-hook 'server-after-make-frame-hook #'~set-org-fonts)
-(add-hook 'server-after-make-frame-hook #'~set-gui-font)
-(add-hook 'window-setup-hook #'(lambda ()
-                                 (when (display-graphic-p)
-                                   (~set-org-fonts)
-                                   (~set-gui-font))))
+;; (add-hook 'server-after-make-frame-hook #'~set-org-fonts)
+;; (add-hook 'server-after-make-frame-hook #'~set-gui-font)
+;; (add-hook 'window-setup-hook #'(lambda ()
+;;                                  (when (display-graphic-p)
+;;                                    (~set-org-fonts)
+;;                                    (~set-gui-font))))
 
 ;; Set line spacing
 (setq-default line-spacing 2)

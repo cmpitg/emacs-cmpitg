@@ -370,22 +370,22 @@ expanded using `expand-file-name', then
 (defun ~gui/open-file ()
   (interactive)
   (let ((path (thread-first "zenity --file-selection --multiple --filename=%s 2>/dev/null"
-                (format (thread-first default-directory
-                          file-name-as-directory
-                          shell-quote-argument))
-                ~exec
-                string-trim)))
+                            (format (thread-first default-directory
+                                                  file-name-as-directory
+                                                  shell-quote-argument))
+                            ~exec
+                            string-trim)))
     (unless (string-empty-p path)
       (find-file path))))
 
 (defun ~gui/save-as ()
   (interactive)
   (let ((path (thread-first "zenity --file-selection --save --confirm-overwrite --filename=%s 2>/dev/null"
-                (format (thread-first default-directory
-                          file-name-as-directory
-                          shell-quote-argument))
-                ~exec
-                string-trim)))
+                            (format (thread-first default-directory
+                                                  file-name-as-directory
+                                                  shell-quote-argument))
+                            ~exec
+                            string-trim)))
     (unless (string-empty-p path)
       (write-file path nil))))
 
@@ -483,22 +483,22 @@ E.g.
         (port     . "")
         (path     . ,connection-string))
     (cl-flet ((get-path (host-and-path)
-                        (if (string-match (rx (group "/" (1+ anything))) host-and-path)
-                            (match-string 1 host-and-path)
-                          "/tmp/"))
+                (if (string-match (rx (group "/" (1+ anything))) host-and-path)
+                    (match-string 1 host-and-path)
+                  "/tmp/"))
               (get-port (host-and-path)
-                        (if (string-match (rx (1+ (not (any "\\")))
-                                              "#"
-                                              (group (1+ digit)))
-                                          host-and-path)
-                            (match-string 1 host-and-path)
-                          "22"))
+                (if (string-match (rx (1+ (not (any "\\")))
+                                      "#"
+                                      (group (1+ digit)))
+                                  host-and-path)
+                    (match-string 1 host-and-path)
+                  "22"))
               (get-host (host-and-path)
-                        (if (string-match (rx bol
-                                              (group (1+ (not (any "#" ":")))))
-                                          host-and-path)
-                            (match-string 1 host-and-path)
-                          "localhost")))
+                (if (string-match (rx bol
+                                      (group (1+ (not (any "#" ":")))))
+                                  host-and-path)
+                    (match-string 1 host-and-path)
+                  "localhost")))
 
       (string-match "^/\\([^:]+\\):\\([^@]+\\)@\\(.*\\)$" connection-string)
 
@@ -704,9 +704,9 @@ up in a separate frame."
                                (t
                                 "https://encrypted.google.com/")))))
   (let ((url (shell-quote-argument url)))
-   (~run-process (if new-window?
-                     (format "firefox --new-window %s" url)
-                   (format "firefox %s" url)))))
+    (~run-process (if new-window?
+                      (format "firefox --new-window %s" url)
+                    (format "firefox %s" url)))))
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; Process/Execution
@@ -720,9 +720,9 @@ the command.
 This function returns corresponding asynch process."
   (interactive)
   (lexical-let ((command-str (thread-first (cl-loop for arg in command
-                                                 collect (shell-quote-argument arg))
-                               (string-join " ")
-                               string-trim)))
+                                                    collect (shell-quote-argument arg))
+                                           (string-join " ")
+                                           string-trim)))
     (~add-to-history-file *~exec-history-path* command-str
                           :max-history *~exec-history-max*)
     (~exec-async command
