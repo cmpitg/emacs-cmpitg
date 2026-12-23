@@ -36,12 +36,14 @@
                       :id (make-symbol (concat "~acme-tag/tag/" typ))
                       :action #'(lambda ()
                                   (interactive)
-                                  (pcase typ
-                                    ("|sh" (~exec-sh| exe))
-                                    ("sh" (~exec-sh exe))
-                                    ("sh>" (~exec-sh> exe))
-                                    ("sh<" (~exec-sh< exe))
-                                    ("emacs" (~eval-string exe))))))))
+                                  (let ((default-directory (~get-current-project-root)))
+                                    (pcase typ
+                                      ("|sh" (~exec-sh| exe))
+                                      ("sh" (~exec-sh exe))
+                                      ("sh>" (~exec-sh> exe))
+                                      ("sh<" (~exec-sh< exe))
+                                      ("sh-term" (~exec-in-term-emu exe))
+                                      ("emacs" (~eval-string exe)))))))))
 
   (defvar *~acme-tags/conditional-line-seqs* nil
     "Current conditional tags, typically loaded by calling `~acme-tags/load-tag-file!'")
