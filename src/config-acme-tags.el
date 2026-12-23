@@ -203,6 +203,12 @@
        :action #'sp-forward-slurp-sexp
        :action-help "Clojure-align")
       (svg-line-seg
+       "landing "
+       :id '~acme-tags/tag/landing
+       :help "~visit-landing"
+       :action #'~visit-landing
+       :action-help "visit the landing page")
+      (svg-line-seg
        "+ "
        :id '~acme-tags/tag/+
        :help "text-scale-increase"
